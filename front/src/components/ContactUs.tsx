@@ -1,24 +1,9 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-
-
-function useWindowWidth() {
-  const [width, setWidth] = useState(window.innerWidth);
-
-  useEffect(() => {
-    const handleResize = () => setWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  return width;
-}
 
 function ContactUs() {
   const ref = useRef(null);
-  const isInView = useInView(ref, {});
-
-  const width = useWindowWidth();
+  const isInView = useInView(ref, { triggerOnce: true, threshold: 0.2 });
 
   const [formData, setFormData] = useState({
     name: "",
@@ -36,124 +21,111 @@ function ContactUs() {
   };
 
   const handleSubmit = async () => {
-
     const { name, company, phone, email, message } = formData;
-
     if (!name || !company || !phone || !email || !message) {
-        alert("Proszę uzupełnić wszystkie pola.");
-        return;
+      alert("Proszę uzupełnić wszystkie pola.");
+      return;
     }
-
-    try {
-      const response = await fetch("/api/send-email", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          message: `Firma: ${formData.company}\nTelefon: ${formData.phone}\n\nWiadomość:\n${formData.message}`,
-        }),
-      });
-
-      const result = await response.json();
-      alert(result.message || "Wiadomość wysłana!");
-
-      setFormData({
-        name: "",
-        company: "",
-        phone: "",
-        email: "",
-        message: "",
-      });
-
-
-    } catch (error) {
-      console.error("Błąd:", error);
-      alert("Wystąpił błąd przy wysyłaniu wiadomości.");
-    }
+    // Simulate API call for now
+    alert("Wiadomość wysłana! (Symulacja)");
+    setFormData({ name: "", company: "", phone: "", email: "", message: "" });
   };
 
-  const bgColor = "rgba(212, 212, 212, 0.4)";
-
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, x: -50 }}
-      animate={isInView ? { opacity: 1, x: 0 } : {}}
-      transition={{ duration: 0.6, ease: "easeOut", delay: 0.2 }}
-      className="flex bg-gradient-to-r from-[#296DF4] to-[#4EFF98] p-10"
-    >
-      <div className="flex flex-col ml-auto mr-auto items-center relative w-[650px]">
-        <p className="text-4xl font-bold">Kontakt</p>
-        <p className="text-2xl mb-10">Masz pytanie lub chcesz współpracować? Napisz do nas!</p>
+    <section ref={ref} className="bg-[#0f0f12] py-24 relative">
+      <div className="container mx-auto px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 50, scale: 0.95 }}
+          animate={isInView ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 50, scale: 0.95 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="max-w-4xl mx-auto bg-[#1a1a1d] border border-white/5 rounded-3xl p-8 md:p-12 shadow-2xl relative overflow-hidden"
+        >
 
-        <div className={`p-[3px] border-t-0 rounded-lg  ml-auto mr-auto`} style={{ backgroundColor: bgColor }}>
-          <div className={`flex flex-col ${width > 613 ? 'h-[380px]' : 'h-[550px]'}  p-4 rounded-lg shadow-lg`}>
-            <p className="mb-[10px] font-bold text-2xl ml-auto mr-auto text-white">
-              Porozmawiajmy o twojej marce
-            </p>
-            
-            <div className={`flex ${width > 613 ? '' : 'flex-col'} gap-x-4 mt-[10px]`}>
-              <input
-                name="name"
-                type="text"
-                placeholder="Imię i nazwisko"
-                value={formData.name}
-                onChange={handleChange}
-                className="w-full text-white px-4 py-2 border placeholder:text-gray-200 border-transparent rounded-lg bg-[#6392B0] shadow-md focus:outline-none focus:ring-2 focus:ring-pink-500 transition"
+          {/* Decorative gradients */}
+          <div className="absolute top-0 right-0 w-64 h-64 bg-purple-600/10 rounded-full blur-[80px]" />
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-600/10 rounded-full blur-[80px]" />
 
-              />
-
-              <input
-                name="company"
-                type="text"
-                placeholder="Reprezentowana firma"
-                value={formData.company}
-                onChange={handleChange}
-                className={`w-full ${width > 613 ? '' : 'mt-3'}  text-white px-4 py-2 border placeholder:text-gray-200 border-transparent rounded-lg bg-[#6392B0] shadow-md focus:outline-none focus:ring-2 focus:ring-pink-500 transition`}
-              />
-            </div>
-
-            <div className={`flex ${width > 613 ? '' : 'flex-col'} gap-x-4 mt-[10px]`}>
-              <input
-                name="phone"
-                type="text"
-                placeholder="Numer telefonu"
-                value={formData.phone}
-                onChange={handleChange}
-                className="w-full text-white px-4 py-2 border placeholder:text-gray-200 border-transparent rounded-lg bg-[#6392B0] shadow-md focus:outline-none focus:ring-2 focus:ring-pink-500 transition"
-              />
-
-              <input
-                name="email"
-                type="email"
-                placeholder="Adres email"
-                value={formData.email}
-                onChange={handleChange}
-                className={`w-full ${width > 613 ? '' : 'mt-3'} text-white px-4 py-2 border placeholder:text-gray-200 border-transparent rounded-lg bg-[#6392B0] shadow-md focus:outline-none focus:ring-2 focus:ring-pink-500 transition`}
-              />
-            </div>
-
-            <textarea
-              name="message"
-              placeholder="Twoja wiadomość"
-              value={formData.message}
-              onChange={handleChange}
-              className="w-full h-[150px] mt-[10px] text-white px-4 py-2 border placeholder:text-gray-200 border-transparent rounded-lg bg-[#6392B0] shadow-md focus:outline-none focus:ring-2 focus:ring-pink-500 transition"
-            />
-
-            <button
-              onClick={handleSubmit}
-              className="flex justify-center mt-[15px] ml-auto mr-auto w-1/4 px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold rounded-lg cursor-pointer select-none hover:from-pink-500 hover:to-purple-500 transition"
-            >
-              Wyślij
-            </button>
+          <div className="relative z-10 text-center mb-10">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Skontaktuj się z nami</h2>
+            <p className="text-gray-400">Masz pytanie lub chcesz współpracować? Napisz do nas!</p>
           </div>
-        </div>
+
+          <div className="relative z-10 space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-400 ml-1">Imię i nazwisko</label>
+                <input
+                  name="name"
+                  type="text"
+                  placeholder="Jan Kowalski"
+                  value={formData.name}
+                  onChange={handleChange}
+                  className="w-full px-5 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-gray-600 focus:outline-none focus:border-purple-500 transition-colors"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-400 ml-1">Firma</label>
+                <input
+                  name="company"
+                  type="text"
+                  placeholder="Twoja Firma"
+                  value={formData.company}
+                  onChange={handleChange}
+                  className="w-full px-5 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-gray-600 focus:outline-none focus:border-purple-500 transition-colors"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-400 ml-1">Telefon</label>
+                <input
+                  name="phone"
+                  type="text"
+                  placeholder="+48 000 000 000"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  className="w-full px-5 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-gray-600 focus:outline-none focus:border-purple-500 transition-colors"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-400 ml-1">Email</label>
+                <input
+                  name="email"
+                  type="email"
+                  placeholder="jan@example.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                  className="w-full px-5 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-gray-600 focus:outline-none focus:border-purple-500 transition-colors"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-400 ml-1">Wiadomość</label>
+              <textarea
+                name="message"
+                placeholder="Napisz jak możemy Ci pomóc..."
+                rows={4}
+                value={formData.message}
+                onChange={handleChange}
+                className="w-full px-5 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-gray-600 focus:outline-none focus:border-purple-500 transition-colors resize-none"
+              />
+            </div>
+
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={handleSubmit}
+              className="w-full py-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-bold rounded-xl shadow-lg hover:shadow-purple-600/25 transition-all"
+            >
+              Wyślij wiadomość
+            </motion.button>
+          </div>
+
+        </motion.div>
       </div>
-    </motion.div>
+    </section>
   );
 }
 

@@ -1,118 +1,108 @@
-import React from "react";
-import { motion, useInView } from "framer-motion";
-import { useRef, useState } from "react";
-
-import card1 from ".././assets/card1.png";
-import card2 from ".././assets/card2.png";
-import card3 from ".././assets/card3.png";
-import card4 from ".././assets/card4.png";
-import card5 from ".././assets/card5.png";
-import card6 from ".././assets/card6.png";
-import card7 from ".././assets/card7.png";
-
+import React, { useEffect } from "react";
+import { animate } from "framer-motion";
+import { useInView } from "react-intersection-observer";
 import Card from "./Card";
+import {
+  LuTrendingUp,
+  LuSmartphone,
+  LuMessageCircle,
+  LuCamera,
+  LuCalendarClock,
+  LuMegaphone
+} from "react-icons/lu";
+
+import { FaRobot } from "react-icons/fa6";
+
+function Counter({ from, to }: { from: number; to: number }) {
+  const nodeRef = React.useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const node = nodeRef.current;
+    if (!node) return;
+
+    const controls = animate(from, to, {
+      duration: 2.5,
+      onUpdate(value) {
+        node.textContent = value.toFixed(0);
+      },
+      ease: "easeOut",
+    });
+
+    return () => controls.stop();
+  }, [from, to]);
+
+  return <span ref={nodeRef} />;
+}
 
 function SecondSection() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, {});
-  const [hovered, setHovered] = useState(false);
+  const { ref, inView } = useInView({
+    triggerOnce: false, // <-- WAŻNE: animacja może się powtarzać
+    threshold: 0.1,
+  });
+
+  const cards = [
+    { icon: LuTrendingUp, title: ["Gwarancja", "rozwoju konta"], bg: "white", delay: 0 },
+    { icon: LuSmartphone, title: ["Prowadzenie", "kont Social Media"], bg: "white", delay: 0.1 },
+    { icon: LuMessageCircle, title: ["Moderacja", "24/7"], bg: "pink", delay: 0.2 },
+    { icon: LuCamera, title: ["Tworzenie treści", "Foto / Wideo"], bg: "white", delay: 0.3 },
+    { icon: LuCalendarClock, title: ["Planowanie", "i publikacja"], bg: "white", delay: 0.4 },
+    { icon: LuCalendarClock, title: ["Raportowanie", "wyników"], bg: "white", delay: 0.5 },
+    { icon: LuMegaphone, title: ["Kampanie", "reklamowe"], bg: "white", delay: 0.6 },
+    { icon: FaRobot, title: ["Implementacja AI", "Automatyzacja dowolnych procesów"], bg: "white", delay: 0.6 },
+  ];
+
+  const stats = [
+    { number: 100, label: "Zaangażowania w Twój projekt", suffix: "%" },
+    { number: 3, label: "Dni na start kampanii", suffix: "" },
+    { number: 3, label: "Osób w zespole", suffix: "" },
+    { number: 100, label: "Indywidualnego podejścia", suffix: "%" },
+  ];
 
   return (
-    <section
-      className="bg-gray-300 flex flex-col p-3 xl:p-10"
-      aria-labelledby="section-heading"
-    >
-      <h2
-        id="section-heading"
-        className="text-black font-bold text-2xl xl:text-3xl ml-auto mr-auto mb-5"
-      >
-        Co oferujemy?
-      </h2>
+    <section className="bg-[#0f0f12] py-24 relative" ref={ref}>
+      <div className="container mx-auto px-6">
 
-      <div className="grid grid-cols-[repeat(auto-fit,_minmax(180px,_1fr))] gap-0 xl:p-4">
-        <Card
-          imageSrc={card1}
-          titleLines={["Gwarancja rozwoju", "konta"]}
-          initialX={0}
-          delay={0.2}
-          backgroundColor="white"
-          textColor="white"
-          textTop={150}
-        />
+        {/* Stats Section */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-20 border-b border-white/5 pb-12">
+          {stats.map((stat, index) => (
+            <div key={index} className="flex flex-col items-center justify-center text-center">
+              <span className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400 mb-2 font-outfit">
+                {inView ? (
+                  <Counter
+                    key={`${stat.number}-${inView}`} // <-- reset animacji przy każdym wejściu
+                    from={0}
+                    to={stat.number}
+                  />
+                ) : 0}
+                {stat.suffix}
+              </span>
+              <span className="text-sm md:text-base text-gray-400 font-medium">
+                {stat.label}
+              </span>
+            </div>
+          ))}
+        </div>
 
-        <Card
-          imageSrc={card2}
-          titleLines={["Prowadzenie kont", "na Instagramie", "Facebooku..."]}
-          initialX={0}
-          delay={0.8}
-          backgroundColor="white"
-          textColor="black"
-          textTop={120}
-          textLeftMargins={[8, 6, 5]}
-        />
+        {/* Offers Section */}
+        <div className="text-center mb-16">
+          <h2 className="text-4xl font-bold text-white mb-2">Co oferujemy?</h2>
+          <p className="text-gray-400">Rozpoczynamy Twoją drogę w social media – testujemy, optymalizujemy, rośniemy razem.</p>
+        </div>
 
-        <Card
-          imageSrc={card3}
-          titleLines={[
-            "Odpisywanie na",
-            "wiadomości oraz",
-            "komentarze klientów",
-          ]}
-          initialX={0}
-          delay={1.4}
-          backgroundColor="pink"
-          textColor="black"
-          textTop={125}
-          textLeftMargins={[5, 5, 5]}
-        />
+        {/* Using a responsive grid compatible with 7 items */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 justify-center">
+          {cards.map((card, index) => (
+            <Card
+              key={index}
+              icon={card.icon}
+              titleLines={card.title}
+              backgroundColor={card.bg}
+              delay={card.delay}
+            />
+          ))}
 
-        <Card
-          imageSrc={card4}
-          titleLines={["Tworzenie grafik", "wideo oraz treści"]}
-          initialX={0}
-          delay={2}
-          backgroundColor="white"
-          textColor="black"
-          textTop={145}
-          textLeftMargins={[0, 0]}
-        />
 
-        <Card
-          imageSrc={card5}
-          titleLines={["Planowanie oraz", "publikacja postów"]}
-          initialX={0}
-          delay={0}
-          backgroundColor="white"
-          textColor="black"
-          textTop={135}
-          textLeftMargins={[5, 5]}
-        />
-
-        <Card
-          imageSrc={card6}
-          titleLines={["Raportowanie wyników", "i analiza danych"]}
-          initialX={0}
-          delay={0.8}
-          backgroundColor="white"
-          textColor="black"
-          textTop={130}
-          textLeftMargins={[0, 0]}
-        />
-
-        <Card
-          imageSrc={card7}
-          titleLines={[
-            "Obsługa kampanii",
-            "reklamowych",
-            "(Meta Ads, Google Ads)",
-          ]}
-          initialX={0}
-          delay={0.2}
-          backgroundColor="white"
-          textColor="white"
-          textTop={50}
-          textLeftMargins={[0, 0, 5]}
-        />
+        </div>
       </div>
     </section>
   );

@@ -1,24 +1,26 @@
-import { useState } from 'react'
-import SentimentSatisfiedRoundedIcon from '@mui/icons-material/SentimentSatisfiedRounded';
+import React from 'react'
 
 function SecondFooter() {
-
   return (
-    <div className='flex bg-[#a9a9a9] p-8'>
-      <div className='flex w-1/5 p-2'>
-        <p className='ml-2 text-black text-3xl font-bold mt-1'>FitPlan</p>
-      </div>
+    <div className='bg-[#0f0f12] text-gray-400 py-6 border-t border-white/5'>
+      {/* 
+        Note: The original content of this footer (FitPlan, Assistance, etc.) 
+        seemed disconnected from the main "Social Runners" brand. 
+        I have retained the structure but styled it to match the dark theme.
+        If this is legacy, it might be better to remove it, but I will keep it consistent for now.
+      */}
+      <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+        <div className="font-bold text-xl text-white tracking-tight">
+          FitPlan
+        </div>
 
-      <div className='flex w-1/2 p-2'>
-
-      </div>
-
-      <div className='flex flex-col w-1/5 p-2'>
-        <p className='text-black font-bold text-2xl'>Assistance</p>
-        <p className='text-black text-2xl'>FAQs</p>
-        <p className='text-black text-2xl'>Support</p>
-        <p className='text-black text-2xl'>Guides</p>
-        <p className='text-black text-2xl'>Contact Us</p>
+        <div className="flex flex-wrap gap-6 text-sm">
+          <span className="cursor-pointer hover:text-white transition-colors">Assistance</span>
+          <span className="cursor-pointer hover:text-white transition-colors">FAQs</span>
+          <span className="cursor-pointer hover:text-white transition-colors">Support</span>
+          <span className="cursor-pointer hover:text-white transition-colors">Guides</span>
+          <span className="cursor-pointer hover:text-white transition-colors">Contact Us</span>
+        </div>
       </div>
     </div>
   )

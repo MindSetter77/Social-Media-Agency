@@ -1,77 +1,55 @@
 import React from "react";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css"; 
-import "slick-carousel/slick/slick-theme.css";
 import WhyUsCard from "./WhyUsCard";
-import {motion, useInView} from 'framer-motion'
-import { useRef } from "react";
+import {
+  LuShieldCheck,
+  LuTarget,
+  LuWallet
+} from "react-icons/lu";
+
+import { MdDataObject } from "react-icons/md";
 
 const WhyUs = () => {
-
-  const ref = useRef(null);
-  const isInView = useInView(ref, {});
-  const settings = {
-    dots: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 3,
-    slidesToScroll: 1,
-    responsive: [
-      {
-        breakpoint: 1120,
-        settings: { slidesToShow: 2 },
-      },
-      {
-        breakpoint: 768,
-        settings: { slidesToShow: 1 },
-      },
-    ],
-  };
-
   return (
-    <motion.div 
-    ref={ref}
-      initial={{ opacity: 0, x: +50 }}
-      animate={isInView ? { opacity: 1, x: 0 } : {}}
-      transition={{ duration: 0.6, ease: "easeOut", delay: 0.2 }}
-    className={`bg-gradient-to-r from-[#C471ED] via-[#6A7FDB] to-[#296DF4]
+    <section className="bg-[#0f0f12] py-24 relative overflow-hidden">
+      {/* Background decoration */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-purple-600/5 rounded-full blur-[120px] pointer-events-none" />
 
+      <div className="container mx-auto px-6 relative z-10">
+        <div className="text-center mb-16">
+          <span className="text-purple-500 font-semibold tracking-wider uppercase text-sm">Nasze atuty</span>
+          <h2 className="text-4xl md:text-5xl font-bold text-white mt-2">
+            Dlaczego warto z nami pracować?
+          </h2>
+        </div>
 
-
- py-10 px-4`}>
-      <p className="text-2xl font-bold mb-7 text-center text-white">
-        Dlaczego warto z nami pracować?
-      </p>
-
-      <div className="max-w-6xl mx-auto w-[90%]">
-        <Slider {...settings}>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           <WhyUsCard
-            image={1}
+            icon={LuShieldCheck}
             titleLines={["Bezpieczeństwo i", "przejrzystość"]}
-            description="Każdą współpracę opieramy na prostych, zrozumiałych warunkach. Otrzymujesz umowę oraz fakturę — dzięki temu masz pewność, że wszystko jest legalne, uporządkowane i profesjonalne."
-            delay={0.8}
+            description="Każdą współpracę opieramy na prostych, zrozumiałych warunkach. Otrzymujesz umowę oraz fakturę — dzięki temu masz pewność."
+            delay={0.1}
           />
           <WhyUsCard
-            image={2}
+            icon={LuTarget}
             titleLines={["Twoje cele = nasz", "priorytet"]}
-            description="Nie działamy według szablonów. Najpierw poznajemy Twoją markę, grupę docelową i potrzeby — dopiero potem tworzymy dopasowaną strategię komunikacji i treści."
-            delay={1.0}
+            description="Nie działamy według szablonów. Najpierw poznajemy Twoją markę i potrzeby — potem tworzymy strategię."
+            delay={0.2}
           />
           <WhyUsCard
-            image={3}
-            titleLines={["Działam na podstawie danych, nie domysłów"]}
-            description="Co miesiąc otrzymujesz jasne podsumowanie efektów moich działań: statystyki postów, zasięgi, interakcje, efekty kampanii reklamowych. Wspólnie analizujemy wyniki i optymalizujemy strategię."
-            delay={1.2}
+            icon={MdDataObject}
+            titleLines={["Działamy na", "podstawie danych"]}
+            description="Co miesiąc otrzymujesz jasne podsumowanie efektów. Wspólnie analizujemy wyniki i optymalizujemy działania."
+            delay={0.3}
           />
           <WhyUsCard
-            image={4}
-            titleLines={["Szanuję Twój czas", "i budżet"]}
-            description="Od początku wiesz, co robię, kiedy to zrobię i ile to kosztuje. Nie ma ukrytych kosztów, luźnych terminów czy niejasnych zakresów."
-            delay={1.4}
+            icon={LuWallet}
+            titleLines={["Szanujemy Twój", "czas i budżet"]}
+            description="Brak ukrytych kosztów. Wiesz za co płacisz i kiedy otrzymasz efekty naszej pracy."
+            delay={0.4}
           />
-        </Slider>
+        </div>
       </div>
-    </motion.div>
+    </section>
   );
 };
 

@@ -1,67 +1,110 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import logo from '.././assets/logo.png';
+import logo from "../assets/logo.png";
 
 function SecondNav() {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const navItems = [
-    { label: 'Home', onClick: () => { navigate("/"); setIsOpen(false); } },
-    { label: 'About', onClick: () => { navigate("/about"); setIsOpen(false); } },
-    { label: 'Plans', onClick: () => { navigate("/", { state: { scrollTo: "plans" } }); setIsOpen(false); } },
-    { label: 'Contact', onClick: () => { navigate("/", { state: { scrollTo: "contact" } }); setIsOpen(false); } },
-    { label: 'Portfolio', onClick: () => { navigate("/portfolio"); setIsOpen(false); } }
+    { label: "Home", onClick: () => { navigate("/"); setIsOpen(false); } },
+    { label: "About", onClick: () => { navigate("/about"); setIsOpen(false); } },
+    { label: "Plans", onClick: () => { navigate("/", { state: { scrollTo: "plans" } }); setIsOpen(false); } },
+    { label: "Contact", onClick: () => { navigate("/", { state: { scrollTo: "contact" } }); setIsOpen(false); } },
+    { label: "Portfolio", onClick: () => { navigate("/portfolio"); setIsOpen(false); } }
   ];
 
   return (
-    <div className="relative flex items-center w-screen p-5">
-      <img src={logo} alt="Logo" className="w-20 ml-5" />
-      <p className="ml-5 text-2xl text-white">Social runners</p>
+    <motion.nav
+      initial={{ y: -80 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.45, ease: "easeOut" }}
+      className={`fixed top-0 left-0 right-0 z-50
+        ${scrolled
+          ? "bg-[#0f0f12]/80 backdrop-blur-lg border-b border-white/5 py-3"
+          : "bg-transparent py-5"
+        }
+      `}
+    >
+      <div className="container mx-auto px-6 flex items-center justify-between">
 
-      {/* Desktop menu */}
-      <div className="hidden md:flex justify-between px-4 ml-auto mr-10 space-x-4 text-white text-xl">
-        {navItems.map(({ label, onClick }) => (
-          <p
-            key={label}
-            onClick={onClick}
-            className="cursor-pointer hover:text-white transition-colors duration-200"
-            style={{ transition: 'text-shadow 0.3s ease' }}
-            onMouseEnter={(e) => { e.currentTarget.style.textShadow = '0 0 8px rgba(255,255,255,0.8)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.textShadow = 'none'; }}
-          >
-            {label}
-          </p>
-        ))}
-      </div>
+        {/* Logo */}
+        <div
+          className="flex items-center cursor-pointer group"
+          onClick={() => navigate("/")}
+        >
+          <img
+            src={logo}
+            alt="Social Runners"
+            className="w-10 h-10 object-contain transition-transform group-hover:scale-105"
+          />
+          <span className="ml-3 text-lg font-bold text-white tracking-tight">
+            Social Runners
+          </span>
+        </div>
 
-      {/* Hamburger icon */}
-      <div 
-        className="ml-auto mr-5 cursor-pointer block md:hidden"
-        onClick={() => setIsOpen(!isOpen)}
-      >
-        <svg width="25" height="25" fill="white" viewBox="0 0 24 24">
-          <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-        </svg>
+        {/* Desktop menu */}
+        <div className="hidden md:flex items-center space-x-8">
+          {navItems.map(({ label, onClick }) => (
+            <button
+              key={label}
+              onClick={onClick}
+              className="relative text-sm font-medium text-gray-300 hover:text-white transition-colors group"
+            >
+              {label}
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-500 to-blue-500 transition-all duration-300 group-hover:w-full" />
+            </button>
+          ))}
+        </div>
+
+        {/* Hamburger */}
+        <button
+          className="md:hidden text-white focus:outline-none"
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          <div className="w-6 flex flex-col items-end gap-1.5">
+            <span className={`block h-0.5 bg-white transition-all duration-300 ${isOpen ? "w-6 rotate-45 translate-y-2" : "w-6"}`} />
+            <span className={`block h-0.5 bg-white transition-all duration-300 ${isOpen ? "opacity-0" : "w-4"}`} />
+            <span className={`block h-0.5 bg-white transition-all duration-300 ${isOpen ? "w-6 -rotate-45 -translate-y-2" : "w-5"}`} />
+          </div>
+        </button>
       </div>
 
       {/* Mobile menu */}
-      {isOpen && (
-        <div className="absolute top-full left-0 w-full flex flex-col items-center space-y-3 block md:hidden z-50">
-          <div className="ml-auto bg-black/70 backdrop-blur-md p-6 rounded-2xl shadow-xl flex flex-col space-y-4">
-            {navItems.map(({ label, onClick }) => (
-              <p
-                key={label}
-                onClick={onClick}
-                className="cursor-pointer text-white text-lg hover:text-purple-400 transition-colors"
-              >
-                {label}
-              </p>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
+            className="md:hidden bg-[#0f0f12] border-b border-white/5 overflow-hidden"
+          >
+            <div className="flex flex-col p-6 space-y-4">
+              {navItems.map(({ label, onClick }) => (
+                <button
+                  key={label}
+                  onClick={onClick}
+                  className="text-left text-lg text-gray-300 hover:text-white transition-colors py-2 border-b border-white/5 last:border-0"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.nav>
   );
 }
 

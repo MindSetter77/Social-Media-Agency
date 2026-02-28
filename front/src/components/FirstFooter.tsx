@@ -1,91 +1,90 @@
-import { useState } from 'react'
+import React from 'react';
 import logo from '.././assets/logo.png';
 import FacebookIcon from '@mui/icons-material/Facebook';
 import InstagramIcon from '@mui/icons-material/Instagram';
-import { motion, useInView  } from "framer-motion";
-import { useRef } from 'react';
-import { useEffect } from 'react';
+import { motion } from "framer-motion";
 import { useNavigate } from 'react-router-dom';
 
 interface FooterInterface {
-  scrollToContact: () => void; 
+  scrollToContact: () => void;
 }
 
-function useWindowWidth() {
-  const [width, setWidth] = useState(window.innerWidth);
-
-  useEffect(() => {
-    const handleResize = () => setWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  return width;
-}
-
-function FirstFooter({scrollToContact}: FooterInterface) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { });
-  const width = useWindowWidth();
+function FirstFooter({ scrollToContact }: FooterInterface) {
   const navigate = useNavigate();
 
+  const links = [
+    { label: 'Home', action: () => navigate('/') },
+    { label: 'About', action: () => navigate('/about') },
+    { label: 'Contact', action: scrollToContact },
+    { label: 'Portfolio', action: () => navigate('/portfolio') },
+  ];
+
   return (
-    <motion.div 
-    ref={ref}
-    initial={{ opacity: 0, y: -20 }}   // start: niewidoczny i przesunięty 50px w lewo
-    animate={isInView ? { opacity: 1, y: 0 } : {}}
-    transition={{ duration: 0.6, ease: "easeOut", delay: 0.2 }}
-    className='flex flex-col p-4'>
-      <div className={`flex  ${width > 821 ? 'w-[800px]' : 'w-full'}  ml-auto mr-auto`}>
-        <div className={`flex flex-col items-center justify-center ${width < 812 ? 'w-1/2' : 'w-1/3 border-r'} `}>
-          
-          <p className='mb-2'>Menu</p>
+    <footer className="bg-[#0a0a0c] border-t border-white/5 py-12">
+      <div className="container mx-auto px-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
 
-          <div className='flex flex-col text-base'>
-            <p className='ml-auto mr-auto cursor-pointer'>Home</p>
-            <p className='ml-auto mr-auto cursor-pointer' onClick={() => navigate('/about')}>About</p>
-            <p className='ml-auto mr-auto cursor-pointer' onClick={scrollToContact}>Contact</p>
-            <p className='ml-auto mr-auto cursor-pointer' onClick={() => navigate('/portfolio')}>Portfolio</p>
-          </div>
-        </div>
-
-        {width < 821 ? (null) : (
-          <div className='flex flex-col w-1/3 items-center justify-center border-r'>
-            <img src={logo} style={{width: '125px'}}/>
+          {/* Menu Section */}
+          <div className="flex flex-col items-center md:items-start text-center md:text-left">
+            <h3 className="text-xl font-bold text-white mb-6">Menu</h3>
+            <div className="flex flex-col space-y-3">
+              {links.map((link) => (
+                <button
+                  key={link.label}
+                  onClick={link.action}
+                  className="text-gray-400 mr-auto hover:text-purple-400 transition-colors duration-200"
+                >
+                  {link.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-        )}
-        
+          {/* Logo Section */}
+          <div className="flex justify-center items-center py-6 md:py-0">
+            <img
+              src={logo}
+              alt="Social Runners"
+              className="w-32 h-auto opacity-80 hover:opacity-100 transition-opacity duration-300"
+            />
+          </div>
 
-        <div className={`flex flex-col ${width > 812 ? 'w-1/3' : 'w-1/2'} items-center justify-center `}>
-          
-          <p className='mb-2'>Kontakt</p>
-          
-          <div className='flex flex-col text-base'>
-            <div className='ml-auto mr-auto'>
+          {/* Contact Section */}
+          <div className="flex flex-col items-center md:items-end text-center md:text-right">
+            <h3 className="text-xl font-bold text-white mb-6">Kontakt</h3>
+
+            <div className="flex space-x-4 mb-6">
               <a
-                href="https://www.instagram.com/socialrunnerspl" // <-- podmień na swój link
+                href="https://www.instagram.com/socialrunnerspl"
                 target="_blank"
                 rel="noopener noreferrer"
+                className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors group"
               >
-                <InstagramIcon style={{ color: 'white' }} />
+                <InstagramIcon className="text-gray-300 group-hover:text-pink-500 transition-colors" />
               </a>
-
               <a
-                href="https://www.instagram.com/socialrunnerspl" // <-- podmień na swój link
+                href="https://www.facebook.com/socialrunnerspl"
                 target="_blank"
                 rel="noopener noreferrer"
+                className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors group"
               >
-                <FacebookIcon style={{ color: 'white' }} />
+                <FacebookIcon className="text-gray-300 group-hover:text-blue-500 transition-colors" />
               </a>
             </div>
-            <p className='ml-auto mr-auto'></p>
-            <p className='ml-auto mr-auto'>+48 502 466 888</p>
-            <p className='ml-auto mr-auto'>socialrunnerspl@gmail.com</p>
+
+            <div className="space-y-2 text-gray-400">
+              <p>+48 502 466 888</p>
+              <p>socialrunnerspl@gmail.com</p>
+            </div>
           </div>
+
+        </div>
+
+        <div className="mt-12 pt-8 border-t border-white/5 text-center text-gray-600 text-sm">
+          &copy; {new Date().getFullYear()} Social Runners. All rights reserved.
         </div>
       </div>
-    </motion.div>
+    </footer>
   )
 }
 

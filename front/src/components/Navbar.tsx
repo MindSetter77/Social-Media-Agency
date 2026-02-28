@@ -1,88 +1,123 @@
-import React, { useState, useRef } from "react";
-import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
-import { useInView } from "framer-motion";
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useNavigate, useLocation } from "react-router-dom";
 import logo from '.././assets/logo.png';
 
 interface NavbarInterface {
-  scrollToContact: () => void; 
+  scrollToContact: () => void;
   scrollToPlans: () => void;
 }
 
 function Navbar({ scrollToContact, scrollToPlans }: NavbarInterface) {
   const navigate = useNavigate();
-  const ref = useRef(null);
-  const isInView = useInView(ref, {});
-
+  const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  // Handle scroll effect for glassmorphism intensity
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const menuItems = [
-    { label: 'Home', onClick: () => setIsOpen(false) },
+    { label: 'Home', onClick: () => { navigate("/"); setIsOpen(false); } },
     { label: 'About', onClick: () => { navigate("/about"); setIsOpen(false); } },
     { label: 'Plans', onClick: () => { scrollToPlans(); setIsOpen(false); } },
     { label: 'Contact', onClick: () => { scrollToContact(); setIsOpen(false); } },
-    { label: 'Portfolio', onClick: () => {navigate("/portfolio"); setIsOpen(false) }}
+    { label: 'Portfolio', onClick: () => { navigate("/portfolio"); setIsOpen(false) } }
   ];
 
   return (
-    <motion.div
-  ref={ref}
-  initial={{ opacity: 0, y: -50 }}
-  animate={isInView ? { opacity: 1, y: 0 } : {}}
-  transition={{ duration: 0.6, ease: "easeOut", delay: 0.2 }}
-  className="relative flex items-center w-screen p-5"
+    <motion.nav
+  initial={{ y: -100 }}
+  animate={{ y: 0 }}
+  transition={{ duration: 0.5 }}
+  className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
+    scrolled
+      ? "bg-[#0f0f12]/80 backdrop-blur-lg border-b border-white/5 py-3"
+      : "bg-transparent border-b border-transparent py-5"
+  }`}
 >
-  <img src={logo} alt="Logo" className="w-20 ml-5" />
-  <p className="ml-5 text-2xl text-white">Social runners</p>
+      <div className="container mx-auto px-6 flex items-center justify-between">
+        {/* Logo area */}
+        <div
+          className="flex items-center cursor-pointer group"
+          onClick={() => navigate("/")}
+        >
+          <img src={logo} alt="Social Runners" className="w-12 h-12 object-contain group-hover:scale-105 transition-transform duration-300" />
+          <span className="ml-3 text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400 font-outfit tracking-tight">
+            Social Runners
+          </span>
+        </div>
 
-  {/* Desktop menu */}
-  <div className="hidden md:flex justify-between px-4 ml-auto mr-10 space-x-4 text-white">
-    {menuItems.map(({ label, onClick }) => (
-      <p
-        key={label}
-        onClick={onClick}
-        className="cursor-pointer hover:text-white transition-colors duration-200"
-        style={{ transition: 'text-shadow 0.3s ease' }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.textShadow = '0 0 8px rgba(255,255,255,0.8)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.textShadow = 'none';
-        }}
-      >
-        {label}
-      </p>
-    ))}
-  </div>
+        {/* Desktop menu */}
+        <div className="hidden md:flex items-center space-x-8">
+          {menuItems.map(({ label, onClick }) => (
+            <button
+              key={label}
+              onClick={onClick}
+              className="text-sm font-medium text-gray-300 hover:text-white transition-colors relative group"
+            >
+              {label}
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-500 to-blue-500 transition-all duration-300 group-hover:w-full" />
+            </button>
+          ))}
 
-  {/* Hamburger icon */}
-  <div 
-    className="ml-auto mr-5 cursor-pointer block md:hidden"
-    onClick={() => setIsOpen(!isOpen)}
-  >
-    <svg width="25" height="25" fill="white" viewBox="0 0 24 24">
-      <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-    </svg>
-  </div>
+          <button
+            onClick={() => scrollToContact()}
+            className="ml-4 px-5 py-2 text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-blue-600 rounded-full hover:shadow-[0_0_15px_rgba(124,58,237,0.5)] transition-all duration-300 transform hover:-translate-y-0.5"
+          >
+            Get Started
+          </button>
+        </div>
 
-  {/* Mobile menu */}
-  {isOpen && (
-    <div className="absolute top-full left-0 w-full flex flex-col  items-center  space-y-3 block md:hidden z-50">
-      
-      <div className="ml-auto bg-black/70 backdrop-blur-md p-6 rounded-2xl shadow-xl flex flex-col space-y-4">
-  {menuItems.map(({ label, onClick }) => (
-    <p
-      key={label}
-      onClick={onClick}
-      className="cursor-pointer text-white text-lg hover:text-purple-400 transition-colors"
-    >
-      {label}
-    </p>
-  ))}
-</div>
-    </div>
-  )}
-</motion.div>
+        {/* Hamburger icon */}
+        <button
+          className="md:hidden text-white focus:outline-none"
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          <div className="w-6 flex flex-col items-end gap-1.5">
+            <span className={`block h-0.5 bg-white transition-all duration-300 ${isOpen ? "w-6 rotate-45 translate-y-2" : "w-6"}`} />
+            <span className={`block h-0.5 bg-white transition-all duration-300 ${isOpen ? "opacity-0" : "w-4"}`} />
+            <span className={`block h-0.5 bg-white transition-all duration-300 ${isOpen ? "w-6 -rotate-45 -translate-y-2" : "w-5"}`} />
+          </div>
+        </button>
+      </div>
+
+      {/* Mobile menu */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="md:hidden bg-[#0f0f12] border-b border-white/5 overflow-hidden"
+          >
+            <div className="flex flex-col p-6 space-y-4">
+              {menuItems.map(({ label, onClick }) => (
+                <button
+                  key={label}
+                  onClick={onClick}
+                  className="text-left text-lg text-gray-300 hover:text-white transition-colors py-2 border-b border-white/5 last:border-0"
+                >
+                  {label}
+                </button>
+              ))}
+              <button
+                onClick={() => { scrollToContact(); setIsOpen(false); }}
+                className="mt-4 w-full py-3 text-center font-bold text-white bg-gradient-to-r from-purple-600 to-blue-600 rounded-xl"
+              >
+                Get Started
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.nav>
   );
 }
 

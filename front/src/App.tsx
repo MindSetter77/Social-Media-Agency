@@ -50,44 +50,45 @@ function App() {
       <Routes>
         <Route path="/" element={
           <div className="flex flex-col text-xl overflow-x-hidden w-screen text-white">
-            
+
             <div style={{}}>
-              <HomePage scrollToContact={scrollToContact} scrollToPlans={scrollToPlans}/>
+              <HomePage scrollToContact={scrollToContact} scrollToPlans={scrollToPlans} />
             </div>
             <SecondSection />
-            <WhyUs/>
+            <WhyUs />
 
             <div ref={plansRef}>
-              <Plans />
+              <Plans scrollToContact={scrollToContact}/>
             </div>
-            
+
             <div ref={contactRef}>
-              <ContactUs/>
+              <ContactUs />
             </div>
-            
-            
-            <FirstFooter scrollToContact={scrollToContact}/>
-              
+
+            <CommunitySection />
+            <FirstFooter scrollToContact={scrollToContact} />
+
+
           </div>
         } />
 
         <Route path="/about" element={
           <div>
-            <About/>
-            <FirstFooter scrollToContact={scrollToContact}/>
+            <About />
+            <FirstFooter scrollToContact={scrollToContact} />
           </div>
 
         } />
 
         <Route path="/portfolio" element={
           <div>
-            <Portfolio/>
-            <FirstFooter scrollToContact={scrollToContact}/>
+            <Portfolio />
+            <FirstFooter scrollToContact={scrollToContact} />
           </div>
         } />
       </Routes>
     </div>
-    
+
   );
 }
 
